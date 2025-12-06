@@ -1,0 +1,54 @@
+﻿@model AnketPortali.Models.Survey
+
+@{
+    ViewData["Title"] = Model.Title + " Anketi";
+}
+
+<h2>@Model.Title</h2>
+<p>@Model.Description</p>
+
+<form method="post" asp-action="FillPost" asp-route-id="@Model.Id">
+    @foreach (var q in Model.Questions)
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>@q.Text</strong>
+            </div>
+            <div class="card-body">
+
+                @if (q.QuestionType == QuestionType.Text)
+                {
+                    <input name="answer_@q.Id" class="form-control" />
+                }
+                else if (q.QuestionType == QuestionType.SingleChoice)
+                {
+                    foreach (var opt in q.AnswerOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio"
+                                   name="answer_@q.Id"
+                                   value="@opt.Id" />
+                            <label class="form-check-label">@opt.Text</label>
+                        </div>
+                    }
+                }
+                else if (q.QuestionType == QuestionType.MultipleChoice)
+                {
+                    foreach (var opt in q.AnswerOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   name="answer_@q.Id"
+                                   value="@opt.Id" />
+                            <label class="form-check-label">@opt.Text</label>
+                        </div>
+                    }
+                }
+
+            </div>
+        </div>
+    }
+
+    <button class="btn btn-success">Anketi Gönder</button>
+
+</form>
