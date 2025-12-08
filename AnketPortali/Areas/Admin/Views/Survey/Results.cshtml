@@ -1,0 +1,34 @@
+﻿@model AnketPortali.Models.Survey
+
+@{
+    ViewBag.Title = "Sonuçlar - " + Model.Title;
+}
+
+<h3>@Model.Title - Sonuçlar</h3>
+
+@foreach (var q in Model.Questions)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <strong>@q.Text</strong>
+        </div>
+
+        <div class="card-body">
+            @if (q.QuestionType == QuestionType.Text)
+            {
+                foreach (var answer in q.Answers)
+                {
+                    <p>- @answer.TextAnswer</p>
+                }
+            }
+            else
+            {
+                foreach (var opt in q.AnswerOptions)
+                {
+                    var count = q.Answers.Count(a => a.OptionId == opt.Id);
+                    <p>@opt.Text: <strong>@count</strong></p>
+                }
+            }
+        </div>
+    </div>
+}

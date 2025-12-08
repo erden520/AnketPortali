@@ -1,0 +1,49 @@
+﻿@model IEnumerable<AnketPortali.Models.Question>
+
+@{
+    ViewBag.Title = "Sorular";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Soru Listesi</h3>
+
+        <div class="card-tools">
+            <a href="/Admin/Survey/Index" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Geri
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Soru Metni</th>
+                    <th>Anket</th>
+                    <th>Soru Tipi</th>
+                    <th style="width: 150px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in Model)
+                {
+                    <tr>
+                        <td>@q.Text</td>
+                        <td>@q.Survey?.Title</td>
+                        <td>@q.QuestionType</td>
+                        <td>
+                            <a href="/Admin/Question/Edit/@q.Id" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a href="/Admin/Question/Options/@q.Id" class="btn btn-info btn-sm">
+                                <i class="fas fa-list"></i> Seçenekler
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

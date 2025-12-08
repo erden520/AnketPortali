@@ -1,0 +1,35 @@
+﻿@model IEnumerable<AnketPortali.Models.Survey>
+
+@{
+    ViewBag.Title = "Anket Sonuçları";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Anket Sonuçları</h3>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Anket</th>
+                    <th style="width: 150px;">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.Title</td>
+                        <td>
+                            <a href="/Admin/Survey/Results/@s.Id" class="btn btn-primary btn-sm">
+                                <i class="fas fa-chart-bar"></i> Görüntüle
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
