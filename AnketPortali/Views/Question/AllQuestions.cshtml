@@ -1,0 +1,106 @@
+﻿@model List<AnketPortali.ViewModels.QuestionModel>
+@{
+    ViewData["Title"] = "Soru Bankası";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-warning text-dark py-3">
+            <h5 class="mb-0"><i class="fas fa-database me-2"></i>Soru Bankası</h5>
+        </div>
+
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="p-3 bg-light border-bottom">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" id="questionSearch" class="form-control border shadow-none" placeholder="Soru metni veya anket adı ara..." autocomplete="off">
+                    </div>
+                </div>
+            }
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-light text-center m-4">
+                    <i class="fas fa-box-open fa-2x mb-2 text-muted"></i><br />
+                    Sisteme eklenmiş soru yok.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="questionTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4" style="width: 40%;">Soru Metni</th>
+                                <th>Tipi</th>
+                                <th>Ait Olduğu Anket</th>
+                                <th class="text-end pe-4">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4"><span class="fw-bold text-dark">@item.Text</span></td>
+                                    <td>
+                                        @if (item.QuestionType == AnketPortali.Models.QuestionType.Text)
+                                        {
+                                            <span class="badge bg-primary">Metin</span>
+                                        }
+                                        else if (item.QuestionType == AnketPortali.Models.QuestionType.MultipleChoice)
+                                        {
+
+                                            <span class="badge bg-info text-dark">Çoktan Seçmeli</span>
+                                        }
+                                        else if (item.QuestionType == AnketPortali.Models.QuestionType.Checkbox)
+                                        {
+
+                                            <span class="badge bg-warning text-dark">Onay Kutusu</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge bg-dark">Evet/Hayır</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.SurveyTitle))
+                                        {
+                                            <a asp-controller="Question" asp-action="Index" asp-route-id="@item.SurveyId" class="text-decoration-none fw-bold text-dark">
+                                                <i class="fas fa-link me-1 text-muted"></i> @item.SurveyTitle
+                                            </a>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted fst-italic">Anket Bulunamadı</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white me-1"><i class="fas fa-edit me-1"></i> Düzenle</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" onclick="return confirm('Silmek istediğine emin misiniz?')"><i class="fas fa-trash me-1"></i> Sil</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white text-muted small text-center">
+                    Toplam <strong>@Model.Count</strong> soru listeleniyor.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('questionSearch').addEventListener('keyup', function() {
+        var val = this.value.toLowerCase();
+        document.querySelectorAll('#questionTable tbody tr').forEach(r => {
+            var txt = r.cells[0].textContent.toLowerCase() + " " + r.cells[2].textContent.toLowerCase();
+            r.style.display = txt.includes(val) ? '' : 'none';
+        });
+    });
+</script>

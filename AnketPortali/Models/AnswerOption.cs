@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AnketPortali.Models
 {
@@ -6,12 +7,12 @@ namespace AnketPortali.Models
     {
         public int Id { get; set; }
 
+        [Required]
+        public string Text { get; set; } = "";
+
+        public int VoteCount { get; set; } = 0;
+
         public int QuestionId { get; set; }
-        public Question? Question { get; set; } = null!;
-
-        [Required, MaxLength(200)]
-        public string Text { get; set; } = null!;
-
-        public int DisplayOrder { get; set; } = 0;
+        public Question? Question { get; set; }
     }
 }

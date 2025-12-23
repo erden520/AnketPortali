@@ -1,0 +1,92 @@
+﻿@model AnketPortali.Models.Survey
+@using AnketPortali.Models
+
+@{
+    ViewData["Title"] = "Verdiğim Cevaplar";
+    int sayac = 1;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Verdiğim Cevaplar: @Model.Title</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted fst-italic mb-4">@Model.Description</p>
+
+                    @foreach (var question in Model.Questions)
+                    {
+                        var userAnswer = question.Answers.FirstOrDefault();
+
+                        <div class="mb-4 p-3 border rounded bg-light">
+                            <label class="form-label fw-bold text-dark">
+                                <span class="badge bg-primary me-2">Soru @sayac</span>
+                                @question.Text
+                            </label>
+
+                            <div class="mt-2">
+                                @if (question.QuestionType == QuestionType.Text)
+                                {
+                                    <textarea class="form-control" disabled>@(userAnswer?.Text ?? "Cevap verilmedi")</textarea>
+                                }
+                                else if (question.QuestionType == QuestionType.YesNo)
+                                {
+                                    <div class="btn-group w-100">
+                                        <button class="btn @(userAnswer?.Text == "Evet" ? "btn-success" : "btn-outline-secondary")" disabled>Evet</button>
+                                        <button class="btn @(userAnswer?.Text == "Hayır" ? "btn-danger" : "btn-outline-secondary")" disabled>Hayır</button>
+                                    </div>
+                                }
+                                else if (question.QuestionType == QuestionType.MultipleChoice)
+                                {
+                                    @foreach (var opt in question.AnswerOptions)
+                                    {
+                                        bool isSelected = question.Answers.Any(a => a.AnswerOptionId == opt.Id);
+
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" disabled @(isSelected ? "checked" : "")>
+                                            <label class="form-check-label @(isSelected ? "text-success fw-bold" : "")">
+                                                @opt.Text
+                                                @if (isSelected)
+                                                {
+                                                    <i class="fas fa-check ms-1"></i>
+                                                }
+                                            </label>
+                                        </div>
+                                    }
+                                }
+                                else if (question.QuestionType == QuestionType.Checkbox)
+                                {
+                                    @foreach (var opt in question.AnswerOptions)
+                                    {
+                                        bool isSelected = question.Answers.Any(a => a.AnswerOptionId == opt.Id);
+
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" disabled @(isSelected ? "checked" : "")>
+                                            <label class="form-check-label @(isSelected ? "text-success fw-bold" : "")">
+                                                @opt.Text
+                                                @if (isSelected)
+                                                {
+                                                    <i class="fas fa-check ms-1"></i>
+                                                }
+                                            </label>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        sayac++;
+                    }
+
+                    <div class="d-grid mt-4">
+                        <a href="javascript:history.back()" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> Geri Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

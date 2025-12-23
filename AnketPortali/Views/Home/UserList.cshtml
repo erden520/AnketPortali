@@ -1,0 +1,116 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using AnketPortali.Models
+@model List<AppUser>
+@inject UserManager<AppUser> UserManager
+
+@{
+    ViewData["Title"] = "Üye Listesi";
+}
+
+<div class="container mt-4">
+
+    @if (TempData["Message"] != null)
+    {
+        var msg = TempData["Message"].ToString();
+        var isError = msg.StartsWith("Hata");
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
+            <i class="fas @(isError ? "fa-exclamation-triangle" : "fa-check-circle") me-2"></i> @msg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Kayıtlı Üyeler ve Yetkiler</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="p-3 bg-light border-bottom">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="userSearch" class="form-control border shadow-none" placeholder="Üye adı veya email ara..." autocomplete="off">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="userTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Kullanıcı Adı</th>
+                            <th>Ad Soyad</th>
+                            <th>Email</th>
+                            <th>Mevcut Rol</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">@user.UserName</td>
+                                <td>@user.FullName</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    @if (await UserManager.IsInRoleAsync(user, "Admin"))
+                                    {
+                                        <span class="badge bg-danger">Yönetici (Admin)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark">Üye</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.UserName == User.Identity.Name)
+                                    {
+                                        <span class="text-muted fst-italic small">Kendi hesabına işlem yapamazsın</span>
+                                    }
+                                    else
+                                    {
+                                        @if (await UserManager.IsInRoleAsync(user, "Admin"))
+                                        {
+                                            <form asp-action="ChangeRole" method="post" style="display:inline;">
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <input type="hidden" name="newRole" value="Uye" />
+                                                <button type="submit" class="btn btn-sm btn-warning text-dark">
+                                                    <i class="fas fa-arrow-down me-1"></i> Üye Yap
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="ChangeRole" method="post" style="display:inline;">
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <input type="hidden" name="newRole" value="Admin" />
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    <i class="fas fa-arrow-up me-1"></i> Yönetici Yap
+                                                </button>
+                                            </form>
+                                        }
+
+                                        <form asp-action="DeleteUser" method="post" style="display:inline;" onsubmit="return confirm('@user.UserName kullanıcısını SİLMEK istediğine emin misin? Bu işlem geri alınamaz!');">
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Kullanıcıyı Sil">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('userSearch').addEventListener('keyup', function() {
+        var val = this.value.toLowerCase();
+        document.querySelectorAll('#userTable tbody tr').forEach(r => {
+            var txt = r.innerText.toLowerCase();
+            r.style.display = txt.includes(val) ? '' : 'none';
+        });
+    });
+</script>

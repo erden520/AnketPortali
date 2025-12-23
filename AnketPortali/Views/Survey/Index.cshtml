@@ -1,25 +1,163 @@
-﻿@model IEnumerable<AnketPortali.Models.Survey>
-
-@{
-    ViewData["Title"] = "Anketler";
+﻿@{
+    var participatedList = ViewBag.ParticipatedSurveyIds as List<int> ?? new List<int>();
+    var totalSurveyCount = Model.Count;
+    var activeSurveys = Model.Count(x => x.IsActive);
+    var passiveSurveys = Model.Count(x => !x.IsActive);
+    var joinedCount = Model.Count(x => participatedList.Contains(x.Id));
+    var pendingCount = totalSurveyCount - joinedCount;
 }
 
-<h2>Aktif Anketler</h2>
+@model List<AnketPortali.ViewModels.SurveyModel>
 
-@if (!Model.Any())
+@if (TempData["Message"] != null)
 {
-    <p>Şu anda aktif anket bulunmamaktadır.</p>
+    <div class="alert alert-info alert-dismissible fade show mt-3" role="alert">
+        <i class="fas fa-info-circle me-2"></i> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
 }
-else
-{
-    <ul class="list-group">
-        @foreach (var s in Model)
-        {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>@s.Title</span>
-                <a class="btn btn-primary btn-sm" href="/Survey/Fill/@s.Id">Doldur</a>
-            </li>
-        }
-        }
-    </ul>
-}
+
+<div class="container mt-4">
+
+    @if (Model.Count > 0)
+    {
+        <div class="row mb-4">
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="col-md-4"><div class="card text-white bg-primary shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Toplam Anket</h6><h2 class="mt-2 mb-0 fw-bold">@totalSurveyCount</h2></div><i class="fas fa-layer-group fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card text-white bg-success shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Yayındaki Anketler</h6><h2 class="mt-2 mb-0 fw-bold">@activeSurveys</h2></div><i class="fas fa-wifi fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card text-white bg-secondary shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Pasif Anketler</h6><h2 class="mt-2 mb-0 fw-bold">@passiveSurveys</h2></div><i class="fas fa-pause-circle fa-3x opacity-50"></i></div></div></div>
+            }
+            else
+            {
+                <div class="col-md-4"><div class="card text-white bg-primary shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Mevcut Anketler</h6><h2 class="mt-2 mb-0 fw-bold">@totalSurveyCount</h2></div><i class="fas fa-layer-group fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card text-white bg-success shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Katıldıklarım</h6><h2 class="mt-2 mb-0 fw-bold">@joinedCount</h2></div><i class="fas fa-check-circle fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card text-dark bg-warning shadow-sm h-100"><div class="card-body d-flex justify-content-between align-items-center"><div><h6 class="card-title mb-0 opacity-75">Bekleyenler</h6><h2 class="mt-2 mb-0 fw-bold">@pendingCount</h2></div><i class="fas fa-clock fa-3x opacity-50"></i></div></div></div>
+            }
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>@(User.IsInRole("Admin") ? "Anket Yönetim Listesi" : "Anket Listesi")</h5>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Create" class="btn btn-light btn-sm fw-bold text-primary"><i class="fas fa-plus me-1"></i> Yeni Anket</a>
+                }
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            @if (Model.Count > 0)
+            {
+                <div class="p-3 bg-light border-bottom">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" id="surveySearch" class="form-control border shadow-none" placeholder="Listede ara..." autocomplete="off">
+                    </div>
+                </div>
+            }
+
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-warning text-center m-4">Kayıtlı anket bulunamadı.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="surveyTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Başlık</th>
+                                <th>Tarih</th>
+                                <th>Soru Sayısı</th>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <th>Durum</th>
+                                }
+                                <th class="text-end pe-4">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody class="border-top-0">
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@item.Title</td>
+                                    <td class="text-muted"><small>@item.CreatedAt.ToString("dd.MM.yyyy")</small></td>
+
+                                    <td>
+                                        <span class="badge rounded-pill bg-info text-dark border border-info px-3">
+                                            @item.QuestionCount Soru
+                                        </span>
+                                    </td>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <td>
+                                            @if (item.IsActive)
+                                            {
+                                                <span class="badge bg-success rounded-pill px-3">Aktif</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary rounded-pill px-3">Pasif</span>
+                                            }
+                                        </td>
+                                    }
+
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-1">
+                                            @if (User.IsInRole("Admin"))
+                                            {
+                                                <a asp-action="Fill" asp-route-id="@item.Id" class="btn btn-sm btn-primary" title="İncele"><i class="fas fa-eye me-1"></i> İncele</a>
+                                                <a asp-action="Results" asp-route-id="@item.Id" class="btn btn-sm btn-dark" title="Sonuçlar"><i class="fas fa-chart-pie me-1"></i> Sonuçlar</a>
+
+                                                <a asp-action="ToggleStatus" asp-route-id="@item.Id" class="btn btn-sm @(item.IsActive ? "btn-warning" : "btn-success")" style="min-width: 110px;">
+                                                    @if (item.IsActive)
+                                                    {
+                                                        <span><i class="fas fa-pause me-1"></i>Pasif Yap</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span><i class="fas fa-play me-1"></i>Aktif Yap</span>
+                                                    }
+                                                </a>
+
+                                                <a asp-controller="Question" asp-action="Index" asp-route-id="@item.Id" class="btn btn-sm btn-secondary" title="Sorular"><i class="fas fa-list me-1"></i> Sorular</a>
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white" title="Düzenle"><i class="fas fa-edit me-1"></i> Düzenle</a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" onclick="return confirm('Silmek istediğine emin misiniz?')"><i class="fas fa-trash"></i></a>
+                                            }
+                                            else
+                                            {
+                                                @if (participatedList.Contains(item.Id))
+                                                {
+                                                    <a asp-controller="Survey" asp-action="MyAnswers" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white fw-bold shadow-sm">
+                                                        <i class="fas fa-eye me-1"></i> Cevaplarımı Gör
+                                                    </a>
+                                                }
+                                                else if (item.IsActive)
+                                                {
+                                                    <a asp-action="Fill" asp-route-id="@item.Id" class="btn btn-sm btn-success px-4 shadow-sm fw-bold"><i class="fas fa-play me-1"></i> Başla</a>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('surveySearch').addEventListener('keyup', function() {
+        var val = this.value.toLowerCase();
+        document.querySelectorAll('#surveyTable tbody tr').forEach(r => {
+            r.style.display = r.cells[0].textContent.toLowerCase().includes(val) ? '' : 'none';
+        });
+    });
+</script>

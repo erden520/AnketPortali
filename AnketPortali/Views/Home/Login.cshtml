@@ -1,0 +1,134 @@
+﻿@model AnketPortali.ViewModels.LoginModel
+
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş Yap - Anket Portalı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .btn-primary {
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0d6efd;
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+
+                <div class="text-center mb-4">
+                    <i class="fas fa-poll fa-3x text-primary mb-2"></i>
+                    <h1 class="brand-title">Anket Portalı</h1>
+                    <p class="text-muted">Hesabınıza giriş yapın</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h4 class="mb-0">
+                            <i class="fas fa-sign-in-alt me-2"></i>Hoş Geldiniz
+                        </h4>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                <div asp-validation-summary="All" class="small mb-0"></div>
+                            </div>
+                        }
+
+                        <form asp-action="Login" method="post">
+                            <div class="mb-3">
+                                <label asp-for="UserName" class="form-label text-secondary fw-bold">Kullanıcı Adı</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                                    <input asp-for="UserName" class="form-control border-start-0 ps-0" placeholder="Kullanıcı adınız" />
+                                </div>
+                                <span asp-validation-for="UserName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label text-secondary fw-bold">Parola</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                                    <input asp-for="Password" type="password" id="passInput" class="form-control border-start-0 border-end-0 ps-0" placeholder="Parolanız" />
+                                    <span class="input-group-text bg-white border-start-0" style="cursor: pointer;" onclick="togglePassword('passInput', 'toggleIcon')">
+                                        <i class="fas fa-eye text-muted" id="toggleIcon"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <script>
+                                function togglePassword(inputId, iconId) {
+                                    const input = document.getElementById(inputId);
+                                    const icon = document.getElementById(iconId);
+                                    if (input.type === "password") {
+                                        input.type = "text";
+                                        icon.classList.replace("fa-eye", "fa-eye-slash");
+                                    } else {
+                                        input.type = "password";
+                                        icon.classList.replace("fa-eye-slash", "fa-eye");
+                                    }
+                                }
+                            </script>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary btn-block shadow-sm">
+                                    <i class="fas fa-sign-in-alt me-2"></i> Giriş Yap
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center py-3 bg-light">
+                        <span class="text-muted small">Hesabın yok mu?</span>
+                        <a asp-action="Register" class="text-decoration-none fw-bold ms-1">Kayıt Ol</a>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 text-muted small">
+                    &copy; @DateTime.Now.Year Anket Portalı Sistemi
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

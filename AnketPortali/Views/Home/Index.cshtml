@@ -1,8 +1,195 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<AnketPortali.Models.Survey>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">
+        @if (User.IsInRole("Admin"))
+        {
+            <span>Yönetim Paneli</span>
+        }
+        else
+        {
+            <span>Hoşgeldiniz</span>
+        }
+    </h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">Genel Bakış</li>
+    </ol>
+
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="h3 mb-0">@ViewBag.ActiveSurveys</div>
+                        <div>Aktif Anketler</div>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" asp-controller="Survey" asp-action="Index">Listeye Git</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-primary text-white mb-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h3 mb-0">@ViewBag.TotalSurveys</div>
+                            <div>Toplam Anket</div>
+                        </div>
+                        <i class="fas fa-poll fa-2x opacity-50"></i>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a class="small text-white stretched-link" asp-controller="Survey" asp-action="Index">Yönet</a>
+                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-warning text-white mb-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h3 mb-0">@ViewBag.TotalQuestions</div>
+                            <div>Soru Bankası</div>
+                        </div>
+                        <i class="fas fa-question-circle fa-2x opacity-50"></i>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a class="small text-white stretched-link" asp-controller="Question" asp-action="AllQuestions">Sorulara Git</a>
+                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-danger text-white mb-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h3 mb-0">@ViewBag.TotalUsers</div>
+                            <div>Üyeler</div>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-50"></i>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a class="small text-white stretched-link" asp-controller="Home" asp-action="UserList">Üyeleri Yönet</a>
+                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-info text-white mb-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h3 mb-0">@ViewBag.ParticipatedSurveys</div>
+                            <div>Katıldığım Anketler</div>
+                        </div>
+                        <i class="fas fa-history fa-2x opacity-50"></i>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a class="small text-white stretched-link" asp-controller="Survey" asp-action="MyHistory">Katılım Geçmişi</a>
+                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-secondary text-white mb-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h3 mb-0">Profilim</div>
+                            <small>Bilgileri Güncelle</small>
+                        </div>
+                        <i class="fas fa-user-cog fa-2x opacity-50"></i>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a class="small text-white stretched-link" asp-controller="Home" asp-action="Profile">Profile Git</a>
+                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* SADECE ADMİN ROLÜNDEKİLER BU TABLOYU GÖRÜR *@
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="mb-0 fw-bold text-secondary">
+                    <i class="fas fa-chart-line me-2 text-primary"></i>Son Eklenen Anketler ve Durumlar
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Anket Başlığı</th>
+                            <th>Oluşturulma Tarihi</th>
+                            <th>Soru Sayısı</th>
+                            <th>Durum</th>
+                            <th class="text-end pe-4">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@item.Title</td>
+                                    <td class="text-muted small">@item.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-info text-dark border border-info px-3">
+                                            @item.Questions.Count Soru
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success rounded-pill px-3">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-3">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-controller="Survey" asp-action="Results" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-poll me-1"></i> Sonuçlar
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Henüz kayıtlı anket bulunamadı.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 </div>

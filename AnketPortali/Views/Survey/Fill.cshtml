@@ -1,54 +1,153 @@
-﻿@model AnketPortali.Models.Survey
+﻿@using AnketPortali.Models
+@model AnketPortali.Models.Survey
 
 @{
-    ViewData["Title"] = Model.Title + " Anketi";
+    ViewData["Title"] = Model.Title;
 }
 
-<h2>@Model.Title</h2>
-<p>@Model.Description</p>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
 
-<form method="post" asp-action="FillPost" asp-route-id="@Model.Id">
-    @foreach (var q in Model.Questions)
-    {
-        <div class="card mb-3">
-            <div class="card-header">
-                <strong>@q.Text</strong>
-            </div>
-            <div class="card-body">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pen-alt me-2"></i>@Model.Title
+                    </h5>
+                </div>
 
-                @if (q.QuestionType == QuestionType.Text)
-                {
-                    <input name="answer_@q.Id" class="form-control" />
-                }
-                else if (q.QuestionType == QuestionType.SingleChoice)
-                {
-                    foreach (var opt in q.AnswerOptions)
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.Description))
                     {
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio"
-                                   name="answer_@q.Id"
-                                   value="@opt.Id" />
-                            <label class="form-check-label">@opt.Text</label>
+                        <div class="alert alert-light border border-start-0 border-end-0 border-top-0 mb-4 pb-3">
+                            <i class="fas fa-info-circle text-primary me-2"></i>@Model.Description
                         </div>
                     }
-                }
-                else if (q.QuestionType == QuestionType.MultipleChoice)
-                {
-                    foreach (var opt in q.AnswerOptions)
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox"
-                                   name="answer_@q.Id"
-                                   value="@opt.Id" />
-                            <label class="form-check-label">@opt.Text</label>
-                        </div>
-                    }
-                }
 
+                    <div class="progress mb-4 shadow-sm" style="height: 20px;">
+                        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                             role="progressbar" style="width: 0%;">
+                            0%
+                        </div>
+                    </div>
+
+                    <form method="post" asp-action="FillPost" asp-route-id="@Model.Id">
+                        @foreach (var q in Model.Questions)
+                        {
+                            <div class="card mb-4 border shadow-sm question-card">
+                                <div class="card-header bg-light border-bottom py-3">
+                                    <h6 class="mb-0 fw-bold text-dark">
+                                        <span class="badge bg-primary me-2">Soru</span> @q.Text
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    @if (q.QuestionType == QuestionType.Text)
+                                    {
+                                        <input type="text" name="answer_@q.Id" class="form-control" placeholder="Cevabınızı buraya yazın..." />
+                                    }
+                                    else if (q.QuestionType == QuestionType.MultipleChoice)
+                                    {
+                                        if (q.AnswerOptions != null && q.AnswerOptions.Any())
+                                        {
+                                            foreach (var opt in q.AnswerOptions)
+                                            {
+                                                <div class="form-check mb-2">
+                                                    <input class="form-check-input" type="radio" name="answer_@q.Id" id="opt_@opt.Id" value="@opt.Id" />
+                                                    <label class="form-check-label" for="opt_@opt.Id">@opt.Text</label>
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted small fst-italic">Seçenek yok.</span>
+                                        }
+                                    }
+                                    else if (q.QuestionType == QuestionType.Checkbox)
+                                    {
+                                        if (q.AnswerOptions != null && q.AnswerOptions.Any())
+                                        {
+                                            foreach (var opt in q.AnswerOptions)
+                                            {
+                                                <div class="form-check mb-2">
+                                                    <input class="form-check-input" type="checkbox" name="answer_@q.Id" id="opt_@opt.Id" value="@opt.Id" />
+                                                    <label class="form-check-label" for="opt_@opt.Id">@opt.Text</label>
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted small fst-italic">Seçenek yok.</span>
+                                        }
+                                    }
+                                    else if (q.QuestionType == QuestionType.YesNo)
+                                    {
+                                        <div class="d-flex gap-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="answer_@q.Id" id="yes_@q.Id" value="Evet" />
+                                                <label class="form-check-label badge bg-success text-white fw-normal px-3 py-2" for="yes_@q.Id"><i class="fas fa-check me-1"></i> Evet</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="answer_@q.Id" id="no_@q.Id" value="Hayır" />
+                                                <label class="form-check-label badge bg-danger text-white fw-normal px-3 py-2" for="no_@q.Id"><i class="fas fa-times me-1"></i> Hayır</label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i> Anketi Tamamla ve Gönder
+                            </button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    }
+    </div>
+</div>
 
-    <button class="btn btn-success">Anketi Gönder</button>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var $questions = $('.question-card');
+            var totalQuestions = $questions.length;
+            updateProgressBar();
 
-</form>
+            $('input, textarea, select').on('change keyup click', function () {
+                updateProgressBar();
+            });
+
+            function updateProgressBar() {
+                var answeredCount = 0;
+                $questions.each(function () {
+                    var $cardInputs = $(this).find('input:not([type="hidden"]), textarea, select');
+                    var isCardAnswered = false;
+                    $cardInputs.each(function () {
+                        var type = $(this).attr('type');
+                        if (type === 'radio' || type === 'checkbox') {
+                            if ($(this).is(':checked')) { isCardAnswered = true; return false; }
+                        } else {
+                            if ($(this).val() && $(this).val().trim() !== '') { isCardAnswered = true; return false; }
+                        }
+                    });
+                    if (isCardAnswered) answeredCount++;
+                });
+
+                var percent = 0;
+                if (totalQuestions > 0) percent = Math.round((answeredCount / totalQuestions) * 100);
+
+                $('#progressBar').css('width', percent + '%').text(percent + '% Tamamlandı');
+                if(percent === 100) {
+                     $('#progressBar').removeClass('bg-success').addClass('bg-primary').text('Hazır! Gönderebilirsiniz.');
+                }
+            }
+        });
+    </script>
+}

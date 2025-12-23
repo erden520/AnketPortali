@@ -1,0 +1,44 @@
+﻿@model AnketPortali.ViewModels.QuestionModel
+
+@{
+    ViewData["Title"] = "Soruyu Düzenle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Soruyu Düzenle</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="SurveyId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Text" class="form-label fw-bold text-secondary">Soru Metni</label>
+                            <input asp-for="Text" class="form-control" />
+                            <span asp-validation-for="Text" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="QuestionType" class="form-label fw-bold text-secondary">Soru Tipi</label>
+                            <select asp-for="QuestionType" class="form-select" asp-items="Html.GetEnumSelectList<AnketPortali.Models.QuestionType>()"></select>
+                            <span asp-validation-for="QuestionType" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" asp-route-id="@Model.SurveyId" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> İptal
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                                <i class="fas fa-save me-1"></i> Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

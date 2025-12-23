@@ -1,0 +1,85 @@
+﻿@using AnketPortali.Models
+@model Survey
+
+@{
+    ViewData["Title"] = "Anket Sonuçları";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-chart-pie me-2"></i> @Model.Title - Sonuçlar</h2>
+        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body bg-light">
+            <p class="lead mb-0">@Model.Description</p>
+        </div>
+    </div>
+
+    @foreach (var q in Model.Questions)
+    {
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header bg-white border-bottom-0 pt-3">
+                <h5 class="card-title text-primary fw-bold">
+                    <i class="fas fa-question-circle me-1"></i> @q.Text
+                </h5>
+            </div>
+            <div class="card-body">
+
+                @if (q.Answers == null || !q.Answers.Any())
+                {
+                    <div class="alert alert-warning py-2 small">
+                        Henüz bu soruya cevap verilmemiş.
+                    </div>
+                }
+                else
+                {
+                    if (q.QuestionType == QuestionType.MultipleChoice || q.QuestionType == QuestionType.Checkbox)
+                    {
+                        var totalVotes = q.Answers.Count;
+
+                        foreach (var opt in q.AnswerOptions)
+                        {
+                            var voteCount = q.Answers.Count(a => a.AnswerOptionId == opt.Id);
+
+                            var percentage = totalVotes > 0 ? (double)voteCount / totalVotes * 100 : 0;
+                            var colorClass = "bg-primary";
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>@opt.Text</span>
+                                    <span class="fw-bold">@voteCount oy (%@Math.Round(percentage, 1))</span>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar @colorClass" role="progressbar"
+                                         style="width: @percentage.ToString().Replace(",", ".")%"
+                                         aria-valuenow="@voteCount" aria-valuemin="0" aria-valuemax="@totalVotes">
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="text-muted small text-end">Toplam Cevap: @totalVotes</div>
+                    }
+
+                    else
+                    {
+                        <div class="list-group">
+                            @foreach (var ans in q.Answers)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1 text-dark">@ans.Text</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i> @(ans.User?.UserName ?? "Anonim")
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,47 @@
+﻿@model AnketPortali.ViewModels.QuestionModel
+
+@{
+    ViewData["Title"] = "Yeni Soru Ekle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Yeni Soru Ekle</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <input type="hidden" asp-for="SurveyId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Text" class="form-label fw-bold text-secondary">Soru Metni</label>
+                            <input asp-for="Text" class="form-control" placeholder="Örn: Hizmetimizden memnun kaldınız mı?" />
+                            <span asp-validation-for="Text" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="QuestionType" class="form-label fw-bold text-secondary">Soru Tipi</label>
+                            <select asp-for="QuestionType" class="form-select" asp-items="Html.GetEnumSelectList<AnketPortali.Models.QuestionType>()">
+                                <option value="">Bir tip seçiniz...</option>
+                            </select>
+                            <span asp-validation-for="QuestionType" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fas fa-save me-2"></i> Soruyu Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <a asp-action="Index" asp-route-id="@Model.SurveyId" class="text-muted text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i> Listeye Dön
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
