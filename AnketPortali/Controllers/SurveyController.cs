@@ -37,7 +37,6 @@ namespace AnketPortali.Controllers
             _hubContext = hubContext;
         }
 
-        // --- GÜNCELLENEN KISIM: Sadece Aktifler ---
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -45,7 +44,6 @@ namespace AnketPortali.Controllers
 
             if (user != null)
             {
-                // Kullanıcının katıldığı anketleri bul (Buton kontrolü için lazım)
                 participatedSurveyIds = await _context.Answers
                     .Where(a => a.UserId == user.Id)
                     .Select(a => a.Question.SurveyId)
@@ -57,11 +55,8 @@ namespace AnketPortali.Controllers
 
             IQueryable<Survey> query = _context.Surveys.Include(x => x.Questions);
 
-            // FİLTRELEME: Eğer kullanıcı Admin DEĞİLSE...
             if (!User.IsInRole("Admin"))
             {
-                // KURAL: Sadece ve Sadece AKTİF olanları getir.
-                // Katılmış olsa bile pasifse burada görmesin (MyHistory'de görecek).
                 query = query.Where(x => x.IsActive);
             }
 
@@ -79,7 +74,6 @@ namespace AnketPortali.Controllers
 
             return View(model);
         }
-        // ---------------------------------------------
 
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
@@ -316,7 +310,6 @@ namespace AnketPortali.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Home");
 
-            // Anketi, Soruları, Şıkları ve Cevapları getir
             var survey = await _context.Surveys
                 .Include(s => s.Questions)
                 .ThenInclude(q => q.AnswerOptions)
@@ -326,8 +319,6 @@ namespace AnketPortali.Controllers
 
             if (survey == null) return NotFound();
 
-            // Kritik Nokta: Soruların içindeki cevap listesinden, 
-            // sadece BU kullanıcının verdiklerini bırak, diğerlerini filtrele.
             foreach (var q in survey.Questions)
             {
                 q.Answers = q.Answers.Where(a => a.UserId == user.Id).ToList();
@@ -342,15 +333,12 @@ namespace AnketPortali.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Home");
 
-            // Katıldığım anket ID'lerini bul
             var participatedSurveyIds = await _context.Answers
                 .Where(a => a.UserId == user.Id)
                 .Select(a => a.Question.SurveyId)
                 .Distinct()
                 .ToListAsync();
 
-            // Sadece bu ID'lere sahip anketleri getir.
-            // BURADA IsActive KONTROLÜ YOK -> Yani Pasifler de görünür (Doğru Mantık)
             var mySurveys = await _context.Surveys
                 .Where(s => participatedSurveyIds.Contains(s.Id))
                 .OrderByDescending(s => s.CreatedAt)

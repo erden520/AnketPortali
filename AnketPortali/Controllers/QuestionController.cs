@@ -17,7 +17,6 @@ namespace AnketPortali.Controllers
             _context = context;
         }
 
-        // 1. SORU BANKASI
         public async Task<IActionResult> AllQuestions()
         {
             var questions = await _context.Questions.Include(q => q.Survey).ToListAsync();
@@ -33,7 +32,6 @@ namespace AnketPortali.Controllers
             return View(modelList);
         }
 
-        // 2. ANKET SORULARI LİSTESİ
         public async Task<IActionResult> Index(int id)
         {
             var questions = await _context.Questions
@@ -52,7 +50,7 @@ namespace AnketPortali.Controllers
             return View(modelList);
         }
 
-        // 3. YENİ SORU EKLEME
+
         public IActionResult Create(int surveyId)
         {
             return View(new QuestionModel { SurveyId = surveyId });
@@ -61,7 +59,6 @@ namespace AnketPortali.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(QuestionModel model)
         {
-            // SurveyTitle gibi formda olmayan alanların hatasını yoksay
             ModelState.Remove("SurveyTitle");
 
             if (ModelState.IsValid)
@@ -79,7 +76,6 @@ namespace AnketPortali.Controllers
             return View(model);
         }
 
-        // 4. SORU DÜZENLEME
         public async Task<IActionResult> Edit(int id)
         {
             var question = await _context.Questions.FindAsync(id);
@@ -99,7 +95,6 @@ namespace AnketPortali.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(QuestionModel model)
         {
-            // SurveyTitle hatasını yoksay (Bu yüzden kaydetmiyordu!)
             ModelState.Remove("SurveyTitle");
 
             if (ModelState.IsValid)
@@ -118,7 +113,6 @@ namespace AnketPortali.Controllers
             return View(model);
         }
 
-        // 5. SORU SİLME
         public async Task<IActionResult> Delete(int id)
         {
             var question = await _context.Questions.FindAsync(id);
@@ -132,7 +126,6 @@ namespace AnketPortali.Controllers
             return RedirectToAction("AllQuestions");
         }
 
-        // 6. ŞIKLAR SAYFASI
         public IActionResult Options(int questionId)
         {
             var question = _context.Questions
@@ -141,11 +134,9 @@ namespace AnketPortali.Controllers
 
             if (question == null) return NotFound();
 
-            // DİKKAT: View tarafı 'Question' modeli beklemeli!
             return View(question);
         }
 
-        // 7. ŞIK EKLEME
         [HttpPost]
         public IActionResult AddOption(int questionId, string text)
         {
@@ -157,7 +148,6 @@ namespace AnketPortali.Controllers
             return RedirectToAction("Options", new { questionId = questionId });
         }
 
-        // 8. ŞIK SİLME
         public IActionResult DeleteOption(int id)
         {
             var option = _context.AnswerOptions.Find(id);
